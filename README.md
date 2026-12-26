@@ -627,3 +627,132 @@ B.Tech - Computer Science and Engineering
 Developed as part of a full-stack development assessment,
 with a focus on real-time communication, reliable backend
 architecture, AI integration and responsive user experience.
+
+## Feature Implementation Status
+
+| Feature | Status | Implementation Details |
+|---------|--------|------------------------|
+| User registration and login | Implemented | JWT authentication and bcrypt password hashing |
+| Role-based authorization | Implemented | Server-side fan and admin permissions |
+| Live cricket simulation | Implemented | Continuous delivery generation while server is active |
+| Persistent match data | Implemented | MongoDB Atlas with transactional updates |
+| Live scoreboard | Implemented | Real-time WebSocket updates |
+| Ball-by-ball commentary | Implemented | Immediate deterministic commentary |
+| LLM-generated commentary | Partially implemented | Asynchronous AI commentary for selected important deliveries |
+| WebSocket broadcasting | Implemented | Event-driven delivery distribution |
+| Automatic reconnection | Implemented | Exponential backoff and sequence-based recovery |
+| Missed delivery replay | Implemented | Ordered replay from persistent storage |
+| Over predictions | Implemented | Server-side validation and prediction locking |
+| Prediction scoring | Implemented | Correct and adjacent bucket scoring |
+| Live leaderboard | Implemented | Aggregated settled prediction points |
+| Fan chat | Implemented | Persistent messages and real-time updates |
+| AI chat moderation | Implemented | Keyword filtering and contextual AI moderation |
+| Chat rate limiting | Implemented | Five attempts per rolling ten-second window |
+| Ask the Match | Implemented | AI answers grounded in stored match data |
+| Responsive interface | Implemented | Mobile-friendly React interface |
+| Loading and error states | Implemented | Reusable frontend components |
+| Automated unit tests | Implemented | Seven passing unit tests |
+| WebSocket load testing | Tested locally | Successful test with 50 concurrent clients |
+| Production deployment | Implemented | Vercel, Render and MongoDB Atlas |
+| Continuous 24/7 availability | Limited | Subject to free hosting restrictions |
+| Redis-based scaling | Not implemented | Proposed future improvement |
+| Offline PWA support | Not implemented | Future enhancement |
+| Voice-based AI questions | Not implemented | Future enhancement |
+| Push notifications | Not implemented | Future enhancement |
+
+## Evaluator Access
+
+The live match, scoreboard and commentary can be
+viewed without creating an account.
+
+Authentication is required for interactive fan
+features such as predictions and chat.
+
+Evaluators can create a free fan account using
+the Sign Up page.
+
+### Demo Fan Account
+
+- Email: testfan@example.com
+- Password: TestFan@123
+- Role: Fan
+
+This account is intended exclusively for demonstration
+and assessment testing.
+
+Administrative credentials are not publicly shared.
+
+## AI Usage Log
+
+AI assistance was used during the development of
+Krikbuzz Live for planning, implementation,
+debugging, testing and documentation.
+
+### Development-Time AI Assistance
+
+| Development Area | AI Assistance |
+|------------------|---------------|
+| Project planning | Breaking requirements into development phases |
+| System architecture | Designing modular frontend and backend layers |
+| Database design | Schema structure, indexes and relationships |
+| Backend development | Generating and refining Express and Mongoose code |
+| Authentication | JWT authentication and authorization implementation |
+| Cricket simulation | Delivery generation and score calculation logic |
+| WebSocket implementation | Broadcasting, replay and reconnection logic |
+| Prediction system | Validation, scoring and settlement logic |
+| Frontend development | React components, responsive layouts and styling |
+| Debugging | Investigating database, API and WebSocket errors |
+| Performance optimization | Improving replay queries and broadcast efficiency |
+| Security review | Reviewing validation, authorization and secret handling |
+| Testing | Generating test cases and interpreting test results |
+| Deployment | Render and Vercel configuration guidance |
+| Documentation | README and architecture documentation assistance |
+
+### Runtime AI Integration
+
+| AI Feature | Model | Purpose |
+|------------|-------|---------|
+| Commentary | openai/gpt-oss-20b | Generate commentary for selected wickets and sixes |
+| Ask the Match | qwen/qwen3.8-27b | Answer questions using structured match context |
+| Chat moderation | openai/gpt-oss-safeguard-20b | Identify inappropriate fan messages |
+
+### AI Reliability Measures
+
+- Database-derived match context.
+- Explicit factual grounding instructions.
+- Refusal instructions for unavailable information.
+- Asynchronous commentary generation.
+- Deterministic fallback commentary.
+- Request timeouts and controlled retries.
+- Bounded commentary queues.
+- AI request budgets and cooldowns.
+- Fail-closed contextual chat moderation.
+
+### AI Limitations
+
+Free inference quotas restrict the number of
+LLM-generated commentary requests.
+
+Every delivery receives deterministic commentary,
+while selected important deliveries may receive
+AI-generated commentary.
+
+Prompt grounding reduces hallucination risk but
+does not guarantee completely accurate AI responses.
+
+AI-assisted development involved generated code,
+implementation guidance, iterative debugging and
+documentation support. The developer configured,
+integrated, executed and tested the application
+with AI assistance.
+
+This usage log is a summary of development activities,
+not a complete transcript of individual AI prompts.
+
+## Architecture Documentation
+
+Detailed system architecture, data models, diagrams,
+WebSocket internals, security decisions, engineering
+trade-offs and future scalability plans are available in:
+
+[ARCHITECTURE.md](./ARCHITECTURE.md)
