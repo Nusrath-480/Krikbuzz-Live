@@ -7,6 +7,11 @@ import matchRoutes from "./routes/matchRoutes.js";
 
 const app = express();
 
+// Configure trusted reverse proxy in production
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 const allowedOrigins = (
   process.env.CLIENT_URL ||
   "http://localhost:5173"
