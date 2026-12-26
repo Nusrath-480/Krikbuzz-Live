@@ -10,7 +10,20 @@ and an AI-powered match assistant.
 
 ## Live Demo
 
-Deployment in progress.
+- [Live Application](https://krikbuzz-live-six-dusky.vercel.app/)
+- [Backend API](https://krikbuzz-live-api-s37z.onrender.com/api/health)
+- [GitHub Repository](https://github.com/Nusrath-480/Krikbuzz-Live)
+
+### Deployment Platforms
+
+- Frontend: Vercel
+- Backend: Render
+- Database: MongoDB Atlas
+- AI Services: Groq
+
+Note: The backend uses Render's free hosting tier.
+The initial request may take 50 seconds or more
+after a period of inactivity.
 
 ## Features
 
