@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import {
   Sparkles,
@@ -10,6 +10,8 @@ import {
   MessageSquare,
   Trash2,
   ArrowUpRight,
+  Mic,
+  MicOff,
 } from "lucide-react";
 
 import { askMatch } from "../../services/askService";
@@ -29,9 +31,102 @@ export default function AskMatch({
   const [conversation, setConversation] = useState([]);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
+  const [listening, setListening] = useState(false);
+const recognitionRef = useRef(null);
+
+const SpeechRecognition =
+  typeof window !== "undefined"
+    ? window.SpeechRecognition ||
+      window.webkitSpeechRecognition
+    : null;
+
+const voiceSupported = Boolean(SpeechRecognition);
+
+useEffect(() => {
+  return () => {
+    const recognition = recognitionRef.current;
+
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.abort();
+      recognitionRef.current = null;
+    }
+  };
+}, []);
 
   const connected =
     connectionStatus === "connected";
+    const toggleVoiceInput = () => {
+  if (recognitionRef.current) {
+    recognitionRef.current.stop();
+    return;
+  }
+
+  if (!connected || asking) return;
+
+  if (!SpeechRecognition) {
+    setError(
+      "Voice input is not supported in this browser. Please type your question."
+    );
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    setListening(true);
+    setError("");
+  };
+
+  recognition.onresult = (event) => {
+    const transcript =
+      event.results[0][0].transcript.trim();
+
+    setQuestion(transcript.slice(0, 300));
+  };
+
+  recognition.onerror = (event) => {
+    const messages = {
+      "not-allowed":
+        "Microphone permission denied. Please allow microphone access.",
+      "no-speech":
+        "No speech detected. Please try again.",
+      "audio-capture":
+        "No microphone was detected.",
+      network:
+        "Voice recognition requires a working connection.",
+    };
+
+    if (event.error !== "aborted") {
+      setError(
+        messages[event.error] ||
+          "Voice recognition failed. Please try again."
+      );
+    }
+  };
+
+  recognition.onend = () => {
+    setListening(false);
+    recognitionRef.current = null;
+  };
+
+  recognitionRef.current = recognition;
+
+  try {
+    recognition.start();
+  } catch {
+    recognitionRef.current = null;
+    setListening(false);
+    setError("Unable to start voice recognition.");
+  }
+};
 
   const handleAsk = async (value) => {
     const text = value.trim();
@@ -488,6 +583,35 @@ export default function AskMatch({
               focus:border-[#B8A5D6]
               disabled:opacity-50"
           />
+          <button
+  type="button"
+  onClick={toggleVoiceInput}
+  disabled={
+    !voiceSupported ||
+    (!listening && (asking || !connected))
+  }
+  aria-label={
+    listening ? "Stop listening" : "Ask using voice"
+  }
+  aria-pressed={listening}
+  title={
+    !voiceSupported
+      ? "Voice input unavailable in this browser"
+      : listening
+        ? "Stop listening"
+        : "Speak your question"
+  }
+  className={`w-12 h-12 rounded-xl shrink-0
+    flex items-center justify-center
+    border transition disabled:opacity-40
+    ${
+      listening
+        ? "bg-[#E5A5AE]/20 text-[#E5A5AE] border-[#E5A5AE] animate-pulse"
+        : "bg-[#171923] text-[#B8A5D6] border-[#414354] hover:border-[#B8A5D6]"
+    }`}
+>
+  {listening ? <MicOff size={19} /> : <Mic size={19} />}
+</button>
 
           <button
             type="submit"
@@ -543,6 +667,21 @@ export default function AskMatch({
         </div>
 
       </form>
+      {listening && (
+  <p
+    role="status"
+    className="text-xs text-[#E5A5AE] mt-3"
+  >
+    Listening... Speak your cricket question.
+  </p>
+)}
+
+{!voiceSupported && (
+  <p className="text-xs text-[#A5A4B2] mt-3">
+    Voice input is unavailable in this browser.
+    You can still type your questions.
+  </p>
+)}
 
       {error && (
 
