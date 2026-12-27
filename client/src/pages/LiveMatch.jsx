@@ -46,6 +46,13 @@ import {
 import { useAuth } from "../hooks/useAuth";
 import useMatchWebSocket from "../hooks/useMatchWebSocket";
 
+import {
+  saveOfflineScore,
+  getOfflineScore,
+} from "../utils/offlineScore";
+
+import { WifiOff } from "lucide-react";
+
 // ==========================================
 // MERGE BALLS WITHOUT DUPLICATES
 // ==========================================
@@ -108,6 +115,10 @@ export default function LiveMatch() {
   // Match state
   const [match, setMatch] = useState(null);
   const [initialSeq, setInitialSeq] = useState(null);
+  const [online, setOnline] = useState(navigator.onLine);
+const [offlineSnapshot, setOfflineSnapshot] = useState(
+  getOfflineScore
+);
 
   // Loading and error states
   const [loading, setLoading] = useState(true);
@@ -141,13 +152,31 @@ export default function LiveMatch() {
   const fetchingRef = useRef(false);
   const leaderboardRequestRef = useRef(0);
   const chatRequestRef = useRef(0);
+  useEffect(() => {
+  const handleOnline = () => setOnline(true);
+  const handleOffline = () => setOnline(false);
+
+  window.addEventListener("online", handleOnline);
+  window.addEventListener("offline", handleOffline);
+
+  return () => {
+    window.removeEventListener("online", handleOnline);
+    window.removeEventListener("offline", handleOffline);
+  };
+}, []);
+
+useEffect(() => {
+  if (match && navigator.onLine) {
+    saveOfflineScore(match);
+  }
+}, [match]);
 
   // ==========================================
   // FETCH MATCH STATE
   // ==========================================
 
   const fetchMatch = useCallback(async () => {
-    if (fetchingRef.current) return;
+    if (!navigator.onLine || fetchingRef.current) return;
 
     fetchingRef.current = true;
 
@@ -201,15 +230,23 @@ export default function LiveMatch() {
   }, []);
 
   useEffect(() => {
+  if (online) {
     fetchMatch();
-  }, [fetchMatch]);
+  }
+}, [fetchMatch, online]);
+
+useEffect(() => {
+  if (!online) {
+    setOfflineSnapshot(getOfflineScore());
+  }
+}, [online]);
 
   // ==========================================
   // FETCH COMMENTARY HISTORY
   // ==========================================
 
   const fetchHistory = useCallback(async () => {
-    if (initialSeq === null) return;
+    if (!navigator.onLine || initialSeq === null) return;
 
     setHistoryLoading(true);
     setHistoryError("");
@@ -246,6 +283,7 @@ export default function LiveMatch() {
   // ==========================================
 
   const fetchLeaderboard = useCallback(async () => {
+    if (!navigator.onLine) return;
     const requestId = ++leaderboardRequestRef.current;
 
     setLeaderboardLoading(true);
@@ -291,6 +329,7 @@ export default function LiveMatch() {
   // ==========================================
 
   const fetchChat = useCallback(async () => {
+    if (!navigator.onLine) return;
     const requestId = ++chatRequestRef.current;
 
     setChatLoading(true);
@@ -431,7 +470,7 @@ export default function LiveMatch() {
   const { connectionStatus } = useMatchWebSocket({
     matchId: "demo",
     initialSeq,
-    enabled: initialSeq !== null,
+    enabled: initialSeq !== null && online,
 
     onBall: handleBall,
     onCommentaryUpdate: handleCommentaryUpdate,
@@ -536,8 +575,96 @@ export default function LiveMatch() {
   // ==========================================
   // PAGE UI
   // ==========================================
-
+  if (!online) {
   return (
+    <main className="max-w-[1450px] mx-auto px-4 md:px-10 py-8">
+
+      <Link
+        to="/"
+        className="inline-flex items-center gap-2
+          text-sm text-[#A5A4B2] mb-6"
+      >
+        <ArrowLeft size={16} />
+        Back to home
+      </Link>
+
+      <h1 className="page-title text-3xl mb-6">
+        Offline Match Centre
+      </h1>
+
+      <div
+        role="status"
+        className="rounded-xl p-4 mb-5
+          bg-[#E5B9A5]/10 text-[#E5B9A5]"
+      >
+        <div className="flex items-center gap-2 font-semibold">
+          <WifiOff size={20} />
+          You are offline
+        </div>
+
+        <p className="text-sm mt-2">
+          Showing the last saved score.
+          Live updates will resume when you reconnect.
+        </p>
+
+        {offlineSnapshot && (
+          <p className="text-xs mt-2">
+            Last updated:{" "}
+            {new Date(
+              offlineSnapshot.savedAt
+            ).toLocaleString()}
+          </p>
+        )}
+      </div>
+
+      {offlineSnapshot ? (
+        <div className="glass-card p-6">
+
+          <p className="text-xs text-[#E5B9A5] mb-3">
+            CACHED SCORE — NOT LIVE
+          </p>
+
+          <h2 className="text-xl font-semibold mb-4">
+            {offlineSnapshot.match.battingTeam}
+          </h2>
+
+          <div className="text-4xl font-bold text-[#F0EDF4]">
+            {offlineSnapshot.match.runs}/
+            {offlineSnapshot.match.wickets}
+          </div>
+
+          <p className="text-sm text-[#A5A4B2] mt-3">
+            Overs: {offlineSnapshot.match.overs}
+          </p>
+
+          <p className="text-sm text-[#A5A4B2] mt-2">
+            Run rate: {offlineSnapshot.match.runRate}
+          </p>
+
+          <p className="text-sm text-[#A5A4B2] mt-2">
+            Innings: {offlineSnapshot.match.innings}
+          </p>
+
+        </div>
+      ) : (
+        <div className="glass-card p-6 text-center">
+          <p className="text-[#A5A4B2]">
+            No saved score is available.
+            Connect to the internet and open a live match first.
+          </p>
+        </div>
+      )}
+
+      <p className="text-xs text-[#A5A4B2] mt-5">
+        Predictions, fan chat and AI assistance
+        require an internet connection.
+      </p>
+
+    </main>
+  );
+}
+  return (
+    
     <main className="max-w-[1450px] mx-auto
       px-4 md:px-10 py-8">
 

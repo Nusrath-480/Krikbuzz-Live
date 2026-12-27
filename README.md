@@ -57,6 +57,9 @@ after a period of inactivity.
 | Security | Helmet, CORS, Express Rate Limit |
 | Testing | Vitest, WebSocket testing scripts |
 | Version Control | Git, GitHub |
+| Progressive Web App | Vite PWA, Workbox |
+| Voice Recognition | Web Speech API |
+| Offline Storage | localStorage, Service Worker Cache |
 
 ## System Architecture
 
@@ -601,7 +604,7 @@ Vercel deployment.
   additional storage planning for long-term operation.
 - The current architecture uses a single backend instance.
 - Production-scale load testing has not been completed.
-- Nine non-blocking frontend lint warnings remain.
+- Ten non-blocking frontend lint warnings remain.
 
 ## Future Improvements
 
@@ -611,9 +614,6 @@ Vercel deployment.
 - Persistent AI request accounting
 - AI-generated innings summaries
 - Push notifications for important match events
-- Progressive Web App support
-- Offline scorecard access
-- Voice-based match assistant
 - Long-term delivery history archival
 - Additional automated integration tests
 
@@ -656,8 +656,8 @@ architecture, AI integration and responsive user experience.
 | Production deployment | Implemented | Vercel, Render and MongoDB Atlas |
 | Continuous 24/7 availability | Limited | Subject to free hosting restrictions |
 | Redis-based scaling | Not implemented | Proposed future improvement |
-| Offline PWA support | Not implemented | Future enhancement |
-| Voice-based AI questions | Not implemented | Future enhancement |
+| Offline PWA support | Implemented | Service worker precaching and cached offline scorecard |
+| Voice-based AI questions | Implemented | Browser speech recognition with manual submission |
 | Push notifications | Not implemented | Future enhancement |
 
 ## Evaluator Access
@@ -707,6 +707,8 @@ debugging, testing and documentation.
 | Testing | Generating test cases and interpreting test results |
 | Deployment | Render and Vercel configuration guidance |
 | Documentation | README and architecture documentation assistance |
+| Voice input | Speech recognition integration, error handling and browser testing |
+| Offline PWA | Service worker configuration, score caching, offline UI and installation testing |
 
 ### Runtime AI Integration
 
@@ -748,6 +750,56 @@ with AI assistance.
 
 This usage log is a summary of development activities,
 not a complete transcript of individual AI prompts.
+
+
+## Bonus Features
+
+### Voice-Based Ask the Match
+
+- Browser-based speech recognition using the Web Speech API.
+- Microphone input with listening indicators.
+- Recognized questions can be reviewed before submission.
+- Existing grounded AI match assistant handles the questions.
+- Microphone permission and recognition errors are handled.
+- Manual text input remains available.
+
+### Offline PWA Scorecard
+
+- Installable Progressive Web App (PWA).
+- Service worker generated using Vite PWA and Workbox.
+- Application shell precaching.
+- Latest match score stored in localStorage.
+- Offline scorecard with last-updated timestamp.
+- Clear distinction between cached and live scores.
+- Automatic reconnection when connectivity returns.
+- Predictions, chat and AI assistance require connectivity.
+
+### Bonus Feature Status
+
+| Feature | Status |
+|---|---|
+| Voice-Based Ask the Match | Implemented |
+| Offline PWA Scorecard | Implemented |
+| Wicket Push Notifications | Not implemented |
+
+### Additional Testing
+
+- Voice recognition and AI response tested in Microsoft Edge.
+- Offline scorecard and reconnection tested.
+- Service worker activation verified.
+- Offline reload tested using browser DevTools.
+- Standalone desktop PWA installation verified.
+- Clean dependency installation and production build passed.
+- Production dependency audit reported zero vulnerabilities.
+
+### Additional Limitations
+
+- Voice recognition depends on browser support and permissions.
+- Offline access requires an initial successful online visit.
+- Cached scores do not update without connectivity.
+- Four moderate development dependency vulnerabilities remain
+  in the PWA build tooling.
+- Frontend lint reports 10 warnings and zero errors.
 
 ## Architecture Documentation
 

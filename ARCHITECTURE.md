@@ -846,7 +846,8 @@ has not been implemented in the current version.
 - Large REST history requests are not paginated.
 - The backend currently runs as a single instance.
 - Production-scale concurrency has not been tested.
-- Nine non-blocking frontend lint warnings remain.
+- Ten non-blocking frontend lint warnings remain.
+- Four moderate development dependency vulnerabilities remain in the PWA build tooling.
 
 ## 17. Conclusion
 
@@ -862,6 +863,57 @@ and non-blocking AI integration.
 The current implementation provides a functional
 assessment prototype with a documented path toward
 distributed and production-scale infrastructure.
+
+## Progressive Web App and Offline Architecture
+
+```mermaid
+flowchart TD
+    A[React Frontend] --> B[REST API and WebSocket]
+    B --> C[Live Match State]
+    C --> D[Live Scoreboard]
+    C --> E[LocalStorage Score Snapshot]
+    F[Service Worker] --> G[Cached Application Shell]
+    G --> A
+    E --> H[Offline Scorecard]
+    I[Connectivity Restored] --> B
+```
+
+The service worker precaches the frontend application shell.
+The latest match snapshot is stored separately in localStorage.
+
+When connectivity is unavailable, the application displays
+the cached score with its timestamp instead of presenting
+stale information as live data.
+
+Authenticated API responses, chat messages and AI responses
+are not intentionally cached by the service worker.
+
+## Voice Input Architecture
+
+```mermaid
+flowchart LR
+    A[Microphone] --> B[Browser Speech Recognition]
+    B --> C[Question Input]
+    C --> D[User Confirmation]
+    D --> E[Existing Ask API]
+    E --> F[Grounded AI Response]
+```
+
+Voice recognition is implemented at the browser level.
+The existing backend API and match-context grounding
+mechanism remain unchanged.
+
+Manual confirmation prevents incorrectly recognized
+questions from being submitted automatically.
+
+## Additional Architectural Trade-offs
+
+- LocalStorage provides lightweight offline score persistence.
+- Service worker precaching supports offline application loading.
+- Browser speech recognition avoids additional paid API services.
+- Voice recognition availability varies across browsers.
+- Wicket push notifications were deferred to prioritize
+  application stability and the submission deadline.
 
 ## Author
 
